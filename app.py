@@ -130,9 +130,15 @@ with tab_ranking:
             pts_scorer = 1 if actual_scorer and p["scorer"] == actual_scorer else 0
             total = pts_champ + pts_result + pts_exact + pts_scorer
             rows.append({
-                "Participante": p["participant"], "Campeón": pts_champ,
-                "Resultado": pts_result, "Marcador": pts_exact,
-                "Goleador": pts_scorer, "Total": total
+                "Participante": p["participant"],
+                "Pronóstico campeón": p["champion"],
+                "Marcador pronosticado": f'{int(p["home_goals"])} - {int(p["away_goals"])}',
+                "Goleador pronosticado": p["scorer"],
+                "Pts. campeón": pts_champ,
+                "Pts. resultado": pts_result,
+                "Pts. marcador": pts_exact,
+                "Pts. goleador": pts_scorer,
+                "Total": total
             })
         rank = pd.DataFrame(rows).sort_values(["Total", "Marcador", "Resultado"], ascending=False)
         rank.insert(0, "Pos.", range(1, len(rank) + 1))
@@ -170,3 +176,4 @@ with tab_admin:
 
 st.divider()
 st.caption("Polla recreativa. Los pronósticos se guardan en la base de datos SQLite del servidor.")
+
