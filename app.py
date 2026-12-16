@@ -140,7 +140,10 @@ with tab_ranking:
                 "Pts. goleador": pts_scorer,
                 "Total": total
             })
-        rank = pd.DataFrame(rows).sort_values(["Total", "Marcador", "Resultado"], ascending=False)
+        rank = pd.DataFrame(rows).sort_values(
+            ["Total", "Pts. marcador", "Pts. resultado"],
+            ascending=False
+        )
         rank.insert(0, "Pos.", range(1, len(rank) + 1))
         st.markdown(f"**Marcador actualizado: Bucaramanga {live_h} – {live_a} Santa Fe**")
         if state["updated_at"]:
