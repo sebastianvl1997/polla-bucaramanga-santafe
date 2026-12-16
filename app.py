@@ -118,7 +118,7 @@ with tab_ranking:
         live_h, live_a = int(state["home_goals"]), int(state["away_goals"])
         live_result = "Atlético Bucaramanga" if live_h > live_a else (
             "Independiente Santa Fe" if live_a > live_h else "Empate")
-        actual_scorer = state["scorer"]
+        actual_scorers = [x for x in state["scorer"].split("||") if x]
         actual_champion = state["champion"]
         rows = []
         for _, p in predictions.iterrows():
@@ -127,7 +127,7 @@ with tab_ranking:
                 "Independiente Santa Fe" if p["away_goals"] > p["home_goals"] else "Empate")
             pts_result = 2 if predicted_result == live_result else 0
             pts_exact = 5 if int(p["home_goals"]) == live_h and int(p["away_goals"]) == live_a else 0
-            pts_scorer = 1 if actual_scorer and p["scorer"] == actual_scorer else 0
+            pts_scorer = 1 if p["scorer"] in actual_scorers else 0
             total = pts_champ + pts_result + pts_exact + pts_scorer
             rows.append({
                 "Participante": p["participant"],
@@ -161,7 +161,10 @@ with tab_admin:
             c1, c2 = st.columns(2)
             live_h = c1.number_input("Marcador Bucaramanga", min_value=0, max_value=20, value=int(state["home_goals"]))
             live_a = c2.number_input("Marcador Santa Fe", min_value=0, max_value=20, value=int(state["away_goals"]))
-            scorer_actual = st.selectbox("Goleador(es) registrado(s) hasta ahora", [""] + GOLEADORES, index=0)
+            scorers_actual = st.multiselect(
+                "Goleadores reales (selecciona todos los que hayan anotado)",
+                GOLEADORES[2:]
+            )
             champ_actual = st.selectbox("Campeón (seleccionar solo cuando se defina)", ["", "Atlético Bucaramanga", "Independiente Santa Fe"])
             finished = st.checkbox("Partido finalizado / cerrar la polla", value=bool(state["finished"]))
             save_live = st.form_submit_button("Actualizar marcador y ranking")
@@ -169,7 +172,7 @@ with tab_admin:
                 con.execute("""
                     UPDATE match_state SET home_goals=?, away_goals=?, scorer=?, champion=?,
                     finished=?, updated_at=? WHERE id=1
-                """, (int(live_h), int(live_a), scorer_actual, champ_actual, int(finished), datetime.now(TZ).isoformat()))
+                """, (int(live_h), int(live_a), "||".join(scorers_actual), champ_actual, int(finished), datetime.now(TZ).isoformat()))
                 con.commit()
                 st.success("Marcador y ranking actualizados.")
                 st.rerun()
